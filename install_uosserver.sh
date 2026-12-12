@@ -41,14 +41,17 @@ ARCH="$(detect_arch)"
 PKG_MGR="$(detect_pkg_manager)"
 WORKDIR="$(pwd)"
 
-# ===== Per-arch download URLs and checksums (v5.0.6) =====
-UNIFI_URL_ARM64_DEFAULT="https://fw-download.ubnt.com/data/unifi-os-server/df5b-linux-arm64-5.0.6-f35e944c-f4b6-4190-93a8-be61b96c58f4.6-arm64"
-MD5_ARM64_DEFAULT="ebf8b6d9d0f12ab40ade1df88017ddbc"
+# ===== Per-arch download URLs and checksums =====
+# Source: https://fw-update.ui.com/api/firmware-latest?filter=eq~~product~~unifi-os-server&filter=eq~~channel~~release
+UNIFI_VERSION_DEFAULT="6.0.24"
+UNIFI_URL_ARM64_DEFAULT="https://fw-download.ubnt.com/data/unifi-os-server/35c8-linux-arm64-6.0.24-9879694c-4a03-5aaf-97fd-5882a7b19704.24-arm64"
+MD5_ARM64_DEFAULT="d3e521e4bd7cf7773f42d8a80ffe3e77"
 
-UNIFI_URL_AMD64_DEFAULT="https://fw-download.ubnt.com/data/unifi-os-server/1856-linux-x64-5.0.6-33f4990f-6c68-4e72-9d9c-477496c22450.6-x64"
-MD5_AMD64_DEFAULT="610b385c834bad7c4db00c29e2b8a9f1"
+UNIFI_URL_AMD64_DEFAULT="https://fw-download.ubnt.com/data/unifi-os-server/e092-linux-x64-6.0.24-505c8a4f-4ea0-58f5-8d6b-51c934151388.24-x64"
+MD5_AMD64_DEFAULT="ca88bf67a2dfcf1dd13b168e9c414ba1"
 
 # Allow overrides via environment variables
+UNIFI_VERSION="${UNIFI_VERSION:-$UNIFI_VERSION_DEFAULT}"
 UNIFI_URL_ARM64="${UNIFI_URL_ARM64:-$UNIFI_URL_ARM64_DEFAULT}"
 MD5_ARM64="${MD5_ARM64:-$MD5_ARM64_DEFAULT}"
 UNIFI_URL_AMD64="${UNIFI_URL_AMD64:-$UNIFI_URL_AMD64_DEFAULT}"
@@ -168,7 +171,7 @@ download_unifi() {
     fi
   fi
 
-  echo "[+] Downloading UniFi OS Server v5.0.6 ($ARCH):" >&2
+  echo "[+] Downloading UniFi OS Server v${UNIFI_VERSION} ($ARCH):" >&2
   echo "    $UNIFI_URL" >&2
   curl -fsSL -o "$file" "$UNIFI_URL"
   chmod +x "$file"
@@ -187,7 +190,15 @@ download_unifi() {
 run_installer() {
   local file="$1"
   echo "[+] Running UniFi OS Server installer (auto-confirm)…" >&2
-  yes y | "$file" install
+  # The binary takes no "install" subcommand. Newer builds (6.x) offer
+  # --non-interactive; older ones prompt, so answer "y" for them.
+  local help_text
+  help_text="$("$file" --help 2>&1 || true)"
+  if [[ "$help_text" == *"--non-interactive"* ]]; then
+    "$file" --non-interactive
+  else
+    "$file" < <(yes y)
+  fi
 }
 
 add_user_to_group() {

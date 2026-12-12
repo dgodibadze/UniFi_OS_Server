@@ -31,12 +31,12 @@ The script auto-detects your package manager and CPU architecture:
 
 ### 1) One-liner (recommended, uses your domain shortcut)
 ```bash
-curl -fsSL https://davidgodibadze.com/uos | sudo bash
+curl -fsSL https://itsolutionsnetwork.com/uos | sudo bash
 ```
 
 ### 2) One-liner with `wget` (if `curl` is missing)
 ```bash
-wget -qO- https://davidgodibadze.com/uos | sudo bash
+wget -qO- https://itsolutionsnetwork.com/uos | sudo bash
 ```
 
 ### 3) Direct from GitHub Raw (fallback if domain is unavailable)
@@ -108,7 +108,7 @@ id <your-username>
 - Tested on: **Ubuntu Server**, **Raspberry Pi OS**, **Fedora**, **Arch Linux**  
 - You can override the download URLs/MD5 manually with env vars:
   ```bash
-  sudo UNIFI_URL_ARM64="<url>" MD5_ARM64="<md5>"        UNIFI_URL_AMD64="<url>" MD5_AMD64="<md5>"        bash -c "$(curl -fsSL https://davidgodibadze.com/uos)"
+  sudo UNIFI_URL_ARM64="<url>" MD5_ARM64="<md5>"        UNIFI_URL_AMD64="<url>" MD5_AMD64="<md5>"        bash -c "$(curl -fsSL https://itsolutionsnetwork.com/uos)"
   ```
 
 ---

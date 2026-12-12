@@ -1,0 +1,159 @@
+name: installers
+
+# Outside checks for the one-link installer:
+#   lint     - shellcheck + PSScriptAnalyzer
+#   dry-run  - every OS/CPU picks the right Ubiquiti build, from a saved feed and from the live feed
+#   install  - real installs on GitHub's Linux, macOS and Windows machines
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'   # weekly: catches Ubiquiti feed or format changes
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck install_uosserver.sh
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $r = Invoke-ScriptAnalyzer -Path ./install_uosserver.ps1 -Severity Warning,Error -ExcludeRule PSAvoidUsingWriteHost
+          $r | Format-Table -AutoSize | Out-String -Width 200
+          if ($r) { exit 1 }
+
+  dry-run-unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,    expect: linux-x64 }
+          - { os: ubuntu-24.04-arm, expect: linux-arm64 }
+          - { os: macos-latest,     expect: macOS-dmg-arm64 }
+          - { os: macos-15-intel,   expect: macOS-dmg-amd64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Saved feed, each parser, piped through stdin like the real one-liner
+        run: |
+          set -eu
+          parsers="jq"
+          case "$(uname -s)" in Darwin) parsers="jq jxa" ;; Linux) parsers="jq python" ;; esac
+          for p in $parsers; do
+            echo "== parser $p"
+            out="$(UOS_PARSER=$p UOS_FEED_FILE=tests/fixtures/feed-6.0.24.json /bin/bash -s -- --dry-run < install_uosserver.sh 2>&1)"
+            echo "$out"
+            echo "$out" | grep -q "platform: ${{ matrix.expect }})"
+            echo "$out" | grep -q "Release      : 6.0.24  (from Ubiquiti update feed)"
+          done
+      - name: Live Ubiquiti feed (must not fall back to the pinned release)
+        run: |
+          set -eu
+          out="$(/bin/bash install_uosserver.sh --dry-run 2>&1)"
+          echo "$out"
+          echo "$out" | grep -q "platform: ${{ matrix.expect }})"
+          echo "$out" | grep -q "(from Ubiquiti update feed)"
+      - name: Pinned fallback
+        run: |
+          out="$(UOS_PINNED=1 /bin/bash install_uosserver.sh --dry-run 2>&1)"
+          echo "$out"
+          echo "$out" | grep -q "(from pinned fallback)"
+
+  dry-run-windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+        shell: [powershell, pwsh]   # Windows PowerShell 5.1 and PowerShell 7
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Saved feed, run through iex like the real one-liner
+        run: |
+          $env:UOS_DRY_RUN = 1
+          $env:UOS_FEED_FILE = 'tests/fixtures/feed-6.0.24.json'
+          $out = (Get-Content -Raw ./install_uosserver.ps1 | Invoke-Expression) 6>&1 | Out-String
+          $out
+          $expect = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'windows-arm64-msi' } else { 'windows-x64-msi' }
+          if ($out -notmatch [regex]::Escape("platform: $expect)")) { throw "wrong platform" }
+          if ($out -notmatch 'from Ubiquiti update feed') { throw "feed not used" }
+      - name: Live Ubiquiti feed
+        run: |
+          $env:UOS_DRY_RUN = 1
+          $out = (Get-Content -Raw ./install_uosserver.ps1 | Invoke-Expression) 6>&1 | Out-String
+          $out
+          if ($out -notmatch 'from Ubiquiti update feed') { throw "fell back to pinned release" }
+
+  install-linux:
+    needs: [lint, dry-run-unix]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install for real (skipping the full OS upgrade to save time)
+        run: sudo env UOS_SKIP_UPGRADE=1 bash -s < install_uosserver.sh
+      - name: Show what got installed
+        if: always()
+        run: |
+          sudo podman ps -a || true
+          getent group uosserver || true
+          systemctl list-units --all | grep -i -E 'uos|unifi' || true
+
+  install-macos:
+    needs: [lint, dry-run-unix]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install for real (not launched; CI machines can't run its VM)
+        run: sudo env UOS_NO_LAUNCH=1 /bin/bash -s < install_uosserver.sh
+      - name: App is in /Applications, signed, and accepted by Gatekeeper
+        run: |
+          set -eux
+          test -d "/Applications/UniFi OS Server.app"
+          ls -la /Applications | grep -i unifi
+          codesign --verify --deep --strict "/Applications/UniFi OS Server.app"
+          spctl --assess --type execute -vv "/Applications/UniFi OS Server.app"
+          test -z "$(hdiutil info | grep -i unifi || true)"   # disk image was detached
+
+  install-windows:
+    needs: [lint, dry-run-windows]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+        method: [auto, direct]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install for real (not launched; CI machines can't run WSL 2)
+        run: |
+          $env:UOS_NO_LAUNCH = 1
+          $env:UOS_METHOD = '${{ matrix.method }}'
+          $out = (Get-Content -Raw ./install_uosserver.ps1 | Invoke-Expression) 6>&1 | Out-String
+          $out
+          if ($out -match '\[x\]') { throw "installer reported an error" }
+      - name: Installed for all users
+        run: |
+          Get-ChildItem "$env:ProgramFiles\UniFi OS Server" | Select-Object -First 10
+          if (-not (Test-Path "$env:ProgramFiles\UniFi OS Server\UniFi OS Server.exe")) { throw "exe not found" }

@@ -1,0 +1,125 @@
+{
+ "_embedded": {
+  "firmware": [
+   {
+    "channel": "release",
+    "product": "unifi-os-server",
+    "platform": "linux-arm64",
+    "version": "v5.1.42",
+    "version_major": 5,
+    "version_minor": 1,
+    "version_patch": 42,
+    "md5": "00000000000000000000000000000000",
+    "sha256_checksum": "0000000000000000000000000000000000000000000000000000000000000000",
+    "file_size": 1,
+    "_links": {
+     "data": {
+      "href": "https://fw-download.ubnt.com/data/unifi-os-server/old-linux-arm64"
+     }
+    }
+   },
+   {
+    "channel": "release",
+    "product": "unifi-os-server",
+    "platform": "linux-arm64",
+    "version": "v6.0.24",
+    "version_major": 6,
+    "version_minor": 0,
+    "version_patch": 24,
+    "md5": "d3e521e4bd7cf7773f42d8a80ffe3e77",
+    "sha256_checksum": null,
+    "file_size": 1,
+    "_links": {
+     "data": {
+      "href": "https://fw-download.ubnt.com/data/unifi-os-server/35c8-linux-arm64-6.0.24-9879694c-4a03-5aaf-97fd-5882a7b19704.24-arm64"
+     }
+    }
+   },
+   {
+    "channel": "release",
+    "product": "unifi-os-server",
+    "platform": "linux-x64",
+    "version": "v6.0.24",
+    "version_major": 6,
+    "version_minor": 0,
+    "version_patch": 24,
+    "md5": "ca88bf67a2dfcf1dd13b168e9c414ba1",
+    "sha256_checksum": null,
+    "file_size": 1,
+    "_links": {
+     "data": {
+      "href": "https://fw-download.ubnt.com/data/unifi-os-server/e092-linux-x64-6.0.24-505c8a4f-4ea0-58f5-8d6b-51c934151388.24-x64"
+     }
+    }
+   },
+   {
+    "channel": "release",
+    "product": "unifi-os-server",
+    "platform": "macOS-dmg-arm64",
+    "version": "v6.0.24",
+    "version_major": 6,
+    "version_minor": 0,
+    "version_patch": 24,
+    "md5": null,
+    "sha256_checksum": "3b8a5b481acba24be0777dc14a695cbb629c13a5221a9accbde3c67285b33800",
+    "file_size": 1,
+    "_links": {
+     "data": {
+      "href": "https://fw-download.ubnt.com/data/unifi-os-server/fdbe-macOS-dmg-arm64-6.0.24-594c9a80-7822-5d06-b9cb-d1daf3b97721.dmg"
+     }
+    }
+   },
+   {
+    "channel": "release",
+    "product": "unifi-os-server",
+    "platform": "macOS-dmg-amd64",
+    "version": "v6.0.24",
+    "version_major": 6,
+    "version_minor": 0,
+    "version_patch": 24,
+    "md5": null,
+    "sha256_checksum": "1019a3043a8520362bd0502ceb21f5f6b1949f3baedd45e9b4aeefd971dff3e6",
+    "file_size": 1,
+    "_links": {
+     "data": {
+      "href": "https://fw-download.ubnt.com/data/unifi-os-server/72d9-macOS-dmg-amd64-6.0.24-2d03150a-8079-5745-82b6-379d78c4c677.dmg"
+     }
+    }
+   },
+   {
+    "channel": "release",
+    "product": "unifi-os-server",
+    "platform": "windows-x64-msi",
+    "version": "v6.0.24",
+    "version_major": 6,
+    "version_minor": 0,
+    "version_patch": 24,
+    "md5": null,
+    "sha256_checksum": "d5935ab6ad28a6b1a0b53a87f0615d898999e876f99135a7d64459b0a93f788b",
+    "file_size": 1,
+    "_links": {
+     "data": {
+      "href": "https://fw-download.ubnt.com/data/unifi-os-server/e40e-windows-x64-msi-6.0.24-e2935bd7-f760-566c-96e5-d6fdd2b07958.exe"
+     }
+    }
+   },
+   {
+    "channel": "release",
+    "product": "unifi-os-server",
+    "platform": "windows-arm64-msi",
+    "version": "v6.0.24",
+    "version_major": 6,
+    "version_minor": 0,
+    "version_patch": 24,
+    "md5": null,
+    "sha256_checksum": "7e4ad5507041d53db1305d6cb691cb179014a2047859549db168355c159c682c",
+    "file_size": 1,
+    "_links": {
+     "data": {
+      "href": "https://fw-download.ubnt.com/data/unifi-os-server/499a-windows-arm64-msi-6.0.24-fab4d92b-50c9-56b0-a39f-f1837f3ffa10.exe"
+     }
+    }
+   }
+  ]
+ }
+}
